@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /menu
+Disallow: /daily-menu
+Disallow: /orders
+Disallow: /qr-codes
+Disallow: /feedback
+Disallow: /reports
+Disallow: /settings
+
+Sitemap: https://smartmenu.techware.africa/sitemap.xml
