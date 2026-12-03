@@ -26,6 +26,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     // Find orders for a specific table
     List<Order> findByTableId(Long tableId);
     
+    // Find orders for a restaurant ordered by most recent
+    List<Order> findTop10ByUserIdOrderByCreatedAtDesc(String userId);
+
+    List<Order> findByUserIdAndCreatedAtBetween(String userId, LocalDateTime start, LocalDateTime end);
+
     // Find orders by status, ordered by creation date
     List<Order> findByUserIdAndStatusOrderByCreatedAtDesc(String userId, Order.OrderStatus status);
     

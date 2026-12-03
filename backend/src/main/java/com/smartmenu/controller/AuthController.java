@@ -229,8 +229,7 @@ public class AuthController {
      * $user = getUserById($_SESSION['user_id']);
      * echo json_encode($user);
      * 
-     * TODO: Implement this method to return current user info
-     * (We'll do this after testing login)
+     * Returns the authenticated user's profile from the database.
      */
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal UserDetailsImpl currentUser) {

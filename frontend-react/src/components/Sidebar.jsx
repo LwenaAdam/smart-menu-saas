@@ -11,7 +11,7 @@
 
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { clearUserData, getUserData } from '../services/api';
+import api, { clearUserData, getUserData } from '../services/api';
 import { useLanguage } from '../i18n/LanguageContext';
 import './Sidebar.css';
 
@@ -38,12 +38,8 @@ function Sidebar({ isOpen, onToggle }) {
 
     const loadNewOrdersCount = async () => {
         try {
-            // TODO: Replace with actual API call when backend endpoint is ready
-            // Example: const response = await api.get('/api/orders/pending/count');
-            // setNewOrdersCount(response.data.count);
-            
-            // Mock data for now
-            setNewOrdersCount(5);
+            const response = await api.get('/dashboard/stats');
+            setNewOrdersCount(response.data?.pendingOrders ?? 0);
         } catch (error) {
             console.error('Error loading orders count:', error);
         }
@@ -65,12 +61,14 @@ function Sidebar({ isOpen, onToggle }) {
         return location.pathname === path;
     };
 
-    // Check if user has access to a feature (for future role-based access)
+    // Check if user has access to a feature based on role
     const hasFeatureAccess = (feature) => {
-        // TODO: Implement proper role-based access control
-        // For now, return true for all features
-        // Example: return user.features?.includes(feature);
-        return true;
+        if (!user?.role) return true;
+        if (user.role === 'ADMIN' || user.role === 'RESTAURANT_OWNER') {
+            return true;
+        }
+        const staffFeatures = ['dashboard', 'orders', 'daily-menu', 'tables'];
+        return staffFeatures.includes(feature);
     };
 
     const menuItems = [

@@ -155,9 +155,23 @@ function CustomerMenu() {
                 tableId: tableId,
                 customerName: customerName
             });
-            
-            // TODO: Create order endpoint
-            alert(`Thank you ${customerName}! Your order has been placed. Order total: ${formatPrice(calculateTotal())}`);
+
+            // Place real order via public order endpoint
+            const orderResponse = await api.post('/public/order', {
+                tableId: Number(tableId),
+                deviceId: deviceId,
+                customerName: customerName.trim(),
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: Number(item.price),
+                    quantity: Number(item.quantity),
+                    specialInstructions: item.specialInstructions || ''
+                }))
+            });
+
+            const orderNumber = orderResponse.data?.orderNumber || '';
+            alert(`Thank you ${customerName}! Your order ${orderNumber ? `(${orderNumber}) ` : ''}has been placed. Order total: ${formatPrice(calculateTotal())}`);
             
             // Clear cart
             setCart([]);

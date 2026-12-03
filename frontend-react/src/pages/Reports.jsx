@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import { useLanguage } from '../i18n/LanguageContext';
+import api from '../services/api';
 import './Reports.css';
 
 function Reports() {
@@ -27,38 +28,21 @@ function Reports() {
     setErrors([]);
 
     try {
-      // TODO: Replace with real API call(s)
-      // Example: GET /api/reports?date_from=...&date_to=...
+      const params = {};
+      if (dateFrom) params.dateFrom = dateFrom;
+      if (dateTo) params.dateTo = dateTo;
 
-      // Mock totals
-      const mockTotalRevenue = 1250000.5; // TZS
-      const mockTotalOrders = 234;
-      const mockOrdersByStatus = {
-        pending: 12,
-        confirmed: 34,
-        preparing: 20,
-        ready: 18,
-        delivered: 140,
-        cancelled: 10
-      };
+      const response = await api.get('/dashboard/reports', { params });
+      const data = response.data || {};
 
-      const mockTopItems = [
-        { name: 'Ugali & Fish', total_quantity: 120, total_revenue: 180000 },
-        { name: 'Chips Mayai', total_quantity: 95, total_revenue: 57000 },
-        { name: 'Pilau', total_quantity: 70, total_revenue: 105000 }
-      ];
-
-      // Simulate network latency
-      setTimeout(() => {
-        setTotalRevenue(mockTotalRevenue);
-        setTotalOrders(mockTotalOrders);
-        setOrdersByStatus(mockOrdersByStatus);
-        setTopItems(mockTopItems);
-        setLoading(false);
-      }, 400);
+      setTotalRevenue(Number(data.totalRevenue || 0));
+      setTotalOrders(Number(data.totalOrders || 0));
+      setOrdersByStatus(data.ordersByStatus || {});
+      setTopItems(Array.isArray(data.topItems) ? data.topItems : []);
     } catch (err) {
       console.error('Failed to load reports', err);
       setErrors(['Failed to load reports.']);
+    } finally {
       setLoading(false);
     }
   };

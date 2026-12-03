@@ -186,27 +186,26 @@ function MenuManagement() {
         }
         
         try {
-            // TODO: Replace with real API call
-            // const formDataToSend = new FormData();
-            // formDataToSend.append('name', formData.name);
-            // ... etc
-            
+            const api = (await import('../services/api')).default;
+            const userData = getUserData();
+            const payload = {
+                userId: String(userData?.id || user?.id || ''),
+                name: formData.name.trim(),
+                description: formData.description || '',
+                price: parseFloat(formData.price),
+                category: String(formData.category_id || 'Main Dishes'),
+                available: Boolean(formData.is_available)
+            };
+
             if (isEditMode) {
-                // Update existing item
-                setMenuItems(prev => prev.map(item => 
-                    item.id === formData.id 
-                        ? { ...item, ...formData, price: parseFloat(formData.price) }
-                        : item
+                const response = await api.put(`/menu-items/${formData.id}`, payload);
+                setMenuItems(prev => prev.map(item =>
+                    item.id === formData.id ? response.data : item
                 ));
                 setSuccess(t('itemUpdated'));
             } else {
-                // Add new item
-                const newItem = {
-                    ...formData,
-                    id: Date.now(), // Mock ID
-                    price: parseFloat(formData.price)
-                };
-                setMenuItems(prev => [...prev, newItem]);
+                const response = await api.post('/menu-items', payload);
+                setMenuItems(prev => [...prev, response.data]);
                 setSuccess(t('itemAdded'));
             }
             
@@ -227,8 +226,8 @@ function MenuManagement() {
         }
         
         try {
-            // TODO: Replace with real API call
-            // await api.delete(`/api/menu-items/${id}`);
+            const api = (await import('../services/api')).default;
+            await api.delete(`/menu-items/${id}`);
             
             setMenuItems(prev => prev.filter(item => item.id !== id));
             setSuccess(t('itemDeleted'));

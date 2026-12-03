@@ -164,44 +164,29 @@ function DailyMenu() {
         }
         
         try {
-            // TODO: Replace with real API call
-            
-            if (isEditMode) {
-                // Update existing daily menu item
-                setDailyMenuItems(prev => prev.map(item =>
-                    item.id === formData.id
-                        ? {
-                            ...item,
-                            special_price: formData.special_price ? parseFloat(formData.special_price) : null,
-                            is_available: formData.is_available
-                        }
-                        : item
-                ));
-                setSuccess(t('itemUpdatedInDailyMenu'));
-            } else {
-                // Add new item to daily menu
-                const menuItem = allMenuItems.find(item => item.id === parseInt(formData.menu_item_id));
-                if (!menuItem) {
-                    setError('Menu item not found');
-                    return;
-                }
-                
-                const newItem = {
-                    id: Date.now(),
-                    menu_item_id: parseInt(formData.menu_item_id),
-                    item_name: menuItem.name,
-                    category_name: menuItem.category_name,
-                    category_id: menuItem.category_id,
-                    original_price: menuItem.price,
-                    special_price: formData.special_price ? parseFloat(formData.special_price) : null,
-                    is_available: formData.is_available,
-                    photo: null
-                };
-                
-                setDailyMenuItems(prev => [...prev, newItem]);
-                setSuccess(t('itemAddedToDailyMenu'));
+            const targetId = isEditMode ? formData.id : parseInt(formData.menu_item_id, 10);
+            const baseItem = allMenuItems.find(item => item.id === targetId);
+            if (!baseItem) {
+                setError('Menu item not found');
+                return;
             }
-            
+
+            const updatedPrice = formData.special_price ? parseFloat(formData.special_price) : baseItem.price;
+            await api.put(`/menu-items/${baseItem.id}`, {
+                userId: String(baseItem.userId || user?.id || ''),
+                name: baseItem.name,
+                description: baseItem.description || '',
+                price: updatedPrice,
+                category: baseItem.category || 'Main Dishes',
+                imageUrl: baseItem.imageUrl || null,
+                available: Boolean(formData.is_available),
+                allergens: baseItem.allergens || [],
+                prepTimeMinutes: baseItem.prepTimeMinutes || null,
+                featured: Boolean(baseItem.featured)
+            });
+
+            await loadDailyMenuItems();
+            setSuccess(isEditMode ? t('itemUpdatedInDailyMenu') : t('itemAddedToDailyMenu'));
             handleCloseModal();
             setTimeout(() => setSuccess(''), 3000);
         } catch (err) {
@@ -216,10 +201,8 @@ function DailyMenu() {
             const item = dailyMenuItems.find(i => i.id === id);
             if (!item) return;
             
-            // Update via API
-            await api.put(`/menu-items/${id}`, {
-                available: !item.is_available
-            });
+            // Toggle via PATCH /api/menu-items/{id}/toggle
+            await api.patch(`/menu-items/${id}/toggle`);
             
             // Update local state
             setDailyMenuItems(prev => prev.map(item =>
@@ -242,7 +225,7 @@ function DailyMenu() {
         }
         
         try {
-            // TODO: Replace with real API call
+            await api.delete(`/menu-items/${id}`);
             
             setDailyMenuItems(prev => prev.filter(item => item.id !== id));
             setSuccess(t('itemRemovedFromDailyMenu'));
