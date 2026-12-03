@@ -4,11 +4,19 @@ import com.smartmenu.dto.LoginRequest;
 import com.smartmenu.dto.LoginResponse;
 import com.smartmenu.dto.MessageResponse;
 import com.smartmenu.dto.RegisterRequest;
+import com.smartmenu.model.User;
+import com.smartmenu.repository.UserRepository;
+import com.smartmenu.security.UserDetailsImpl;
 import com.smartmenu.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 🔐 AUTHENTICATION CONTROLLER
@@ -61,6 +69,7 @@ public class AuthController {
      * $authService = new AuthService($userRepo, $passwordEncoder);
      */
     private final AuthService authService;
+    private final UserRepository userRepository;
 
     /**
      * 📝 REGISTER NEW USER
@@ -224,7 +233,31 @@ public class AuthController {
      * (We'll do this after testing login)
      */
     @GetMapping("/me")
-    public ResponseEntity<String> getCurrentUser() {
-        return ResponseEntity.ok("Feature coming soon - will return current user info");
+    public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal UserDetailsImpl currentUser) {
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Unauthorized"));
+        }
+
+        User user = userRepository.findById(Long.valueOf(currentUser.getId()))
+                .orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new MessageResponse("User not found"));
+        }
+
+        Map<String, Object> profile = new LinkedHashMap<>();
+        profile.put("id", user.getId());
+        profile.put("username", user.getUsername());
+        profile.put("email", user.getEmail());
+        profile.put("firstName", user.getFirstName());
+        profile.put("lastName", user.getLastName());
+        profile.put("restaurantName", user.getRestaurantName());
+        profile.put("phone", user.getPhone());
+        profile.put("role", user.getRole());
+        profile.put("active", user.isActive());
+        profile.put("createdAt", user.getCreatedAt());
+
+        return ResponseEntity.ok(profile);
     }
 }

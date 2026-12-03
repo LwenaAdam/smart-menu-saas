@@ -1,12 +1,12 @@
 package com.smartmenu.repository;
 
 import com.smartmenu.model.Table;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-
-import  org.springframework.data.jpa.repository.JpaRepository;
 
 /**
  * Table Repository
@@ -28,4 +28,10 @@ public interface TableRepository extends JpaRepository<Table, Long> {
     
     // Count methods for dashboard statistics
     long countByUserId(String userId);
+
+    // Platform owner analytics queries
+    long countByActiveTrue();
+
+    @Query("SELECT t.userId, COUNT(t) FROM Table t GROUP BY t.userId")
+    List<Object[]> countTablesByUser();
 }

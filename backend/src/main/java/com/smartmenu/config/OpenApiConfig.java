@@ -21,7 +21,7 @@ import java.util.List;
 @Configuration
 public class OpenApiConfig {
 
-    @Value("${app.api.base-url:https://api-smartmenu.techwareafrica.tech}")
+    @Value("${app.api.base-url:https://api-smartmenu.techware.africa}")
     private String productionApiUrl;
 
     @Bean
@@ -34,7 +34,8 @@ public class OpenApiConfig {
                 .url("http://localhost:8080")
                 .description("Local Development Server");
 
-        final String securitySchemeName = "BearerAuth";
+        final String bearerSchemeName = "BearerAuth";
+        final String adminApiKeySchemeName = "AdminApiKey";
 
         return new OpenAPI()
                 .info(new Info()
@@ -43,17 +44,23 @@ public class OpenApiConfig {
                         .version("1.0.0")
                         .contact(new Contact()
                                 .name("TechWare Africa")
-                                .url("https://smartmenu.techwareafrica.tech"))
+                                .url("https://smartmenu.techware.africa"))
                         .license(new License().name("Proprietary")))
                 .servers(List.of(prodServer, localServer))
-                .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
+                .addSecurityItem(new SecurityRequirement().addList(bearerSchemeName))
                 .components(new Components()
-                        .addSecuritySchemes(securitySchemeName,
+                        .addSecuritySchemes(bearerSchemeName,
                                 new SecurityScheme()
-                                        .name(securitySchemeName)
+                                        .name(bearerSchemeName)
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .bearerFormat("JWT")
-                                        .description("Enter your JWT Bearer token here (without 'Bearer ')")));
+                                        .description("Enter your JWT Bearer token here (without 'Bearer ')"))
+                        .addSecuritySchemes(adminApiKeySchemeName,
+                                new SecurityScheme()
+                                        .name("X-Admin-Api-Key")
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.HEADER)
+                                        .description("Platform Owner Admin API Key for /api/admin/** endpoints")));
     }
 }

@@ -4,6 +4,7 @@ import com.smartmenu.model.Feedback;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,4 +39,11 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
     
     // Calculate average rating
     List<Feedback> findByUserIdAndRatingGreaterThanEqual(String userId, Integer rating);
+
+    // Platform owner analytics queries
+    @Query("SELECT COALESCE(AVG(f.rating), 0) FROM Feedback f")
+    Double getAverageRatingPlatformWide();
+
+    @Query("SELECT f.userId, COUNT(f), COALESCE(AVG(f.rating), 0) FROM Feedback f GROUP BY f.userId")
+    List<Object[]> getFeedbackStatsByUser();
 }

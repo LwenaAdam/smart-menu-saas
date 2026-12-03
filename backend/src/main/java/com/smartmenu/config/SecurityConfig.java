@@ -1,5 +1,6 @@
 package com.smartmenu.config;
 
+import com.smartmenu.security.AdminApiKeyFilter;
 import com.smartmenu.security.JwtAuthenticationFilter;
 import com.smartmenu.security.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,7 @@ public class SecurityConfig {
     
     private final UserDetailsServiceImpl userDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final AdminApiKeyFilter adminApiKeyFilter;
     
     /**
      * Configure HTTP security
@@ -78,11 +80,15 @@ public class SecurityConfig {
                 
                 .requestMatchers("/error").permitAll()             // Error page
                 
+                // Platform owner analytics & admin endpoints require ADMIN role
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                
                 // All other endpoints require authentication
                 .anyRequest().authenticated()
             )
             
-            // Add JWT filter BEFORE Spring Security's username/password filter
+            // Add API Key & JWT filters BEFORE Spring Security's username/password filter
+            .addFilterBefore(adminApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         
         return http.build();

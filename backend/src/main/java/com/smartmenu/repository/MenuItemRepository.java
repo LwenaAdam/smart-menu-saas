@@ -2,6 +2,7 @@ package com.smartmenu.repository;
 
 import com.smartmenu.model.MenuItem;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,4 +27,10 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, Long> {
     
     // Count methods for dashboard statistics
     long countByUserIdAndAvailableTrue(String userId);
+
+    // Platform owner analytics queries
+    long countByAvailableTrue();
+
+    @Query("SELECT m.userId, COUNT(m) FROM MenuItem m GROUP BY m.userId")
+    List<Object[]> countMenuItemsByUser();
 }

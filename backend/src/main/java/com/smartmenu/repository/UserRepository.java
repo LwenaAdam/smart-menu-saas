@@ -1,9 +1,12 @@
 package com.smartmenu.repository;
 
 import com.smartmenu.model.User;
+import com.smartmenu.model.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -41,4 +44,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * Check if email already exists (for registration)
      */
     boolean existsByEmail(String email);
+
+    // Platform owner analytics queries
+    long countByRole(UserRole role);
+
+    long countByRoleAndActiveTrue(UserRole role);
+
+    long countByRoleAndCreatedAtAfter(UserRole role, LocalDateTime date);
+
+    List<User> findByRoleOrderByCreatedAtDesc(UserRole role);
+
+    List<User> findByRoleAndCreatedAtBetweenOrderByCreatedAtAsc(UserRole role, LocalDateTime start, LocalDateTime end);
 }
